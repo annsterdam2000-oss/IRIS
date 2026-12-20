@@ -126,7 +126,7 @@ def _parse_windows_json(output: str) -> dict[str, dict]:
         ip = address.get("IPAddress")
         if name and ip:
             interfaces[name]["addresses"].append({
-                "family": "IPv4" if address.get("AddressFamily") == 2 else "IPv6",
+                "family": "IPv4" if str(address.get("AddressFamily", "")).casefold() in {"2", "ipv4"} else "IPv6",
                 "address": ip, "prefix_length": address.get("PrefixLength"),
                 "scope": None,
             })
