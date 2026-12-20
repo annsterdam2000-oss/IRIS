@@ -6,7 +6,7 @@ from iris.core.result import DiagnosticResult, Status
 from iris.interface.app import _page_content
 from iris.interface.input import parse_key_sequence
 from iris.interface.menu import NavigationMenu
-from iris.interface.renderer import render_layout
+from iris.interface.renderer import render_layout, wrap_content
 
 
 class KeyParsingTests(unittest.TestCase):
@@ -74,6 +74,18 @@ class RendererTests(unittest.TestCase):
     def test_layout_enforces_minimum_dimensions(self) -> None:
         output = render_layout("Test", ["One"], 0, [], width=10, height=2, color=False)
         self.assertIn("IRIS", output)
+
+    def test_long_workspace_lines_are_wrapped(self) -> None:
+        lines = wrap_content(["network diagnostic information " * 3], 20)
+        self.assertGreater(len(lines), 1)
+        self.assertTrue(all(len(line) <= 20 for line in lines))
+
+    def test_custom_footer_is_rendered(self) -> None:
+        output = render_layout(
+            "Обзор", ["Обзор"], 0, [], width=70, height=14,
+            color=False, footer="F1 Справка  Q Выход",
+        )
+        self.assertIn("F1 Справка", output)
 
 
 if __name__ == "__main__":
