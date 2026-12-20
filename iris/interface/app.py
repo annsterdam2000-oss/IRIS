@@ -10,7 +10,7 @@ from iris.core.result import DiagnosticResult, Status
 from iris.interface.colors import supports_ansi
 from iris.interface.input import read_key
 from iris.interface.menu import DEFAULT_MENU, NavigationMenu
-from iris.interface.renderer import render_layout
+from iris.interface.renderer import render_layout, wrap_content
 from iris.main import collect_diagnostics
 
 
@@ -136,17 +136,34 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
         else:
             content = _page_content(menu.selected.key, results, language)
             title = menu.selected.label if language == "en" else MENU_LABELS["ru"][menu.selected_index]
+        layout_width = max(40, width)
+        layout_height = max(10, height)
+        sidebar_width = min(22, max(14, layout_width // 3))
+        workspace_width = max(1, layout_width - sidebar_width - 7)
+        wrapped_content = wrap_content(content, workspace_width)
+        viewport_height = layout_height - 4
         if focus == "workspace":
-            content = content[scroll:]
+            max_scroll = max(0, len(wrapped_content) - viewport_height)
+            scroll = min(scroll, max_scroll)
+            visible_content = wrapped_content[scroll:scroll + viewport_height]
+        else:
+            visible_content = wrapped_content[:viewport_height]
+
+        footer = (
+            "↑/↓ Навигация  Enter Выбрать  Tab Фокус  F1 Справка  F5 Обновить  Q Выход"
+            if language == "ru"
+            else "↑/↓ Navigate  Enter Select  Tab Focus  F1 Help  F5 Refresh  Q Quit"
+        )
         frame = render_layout(
             title,
             MENU_LABELS[language],
             menu.selected_index,
-            content,
+            visible_content,
             width=width,
             height=height,
             focused=focus,
             color=color,
+            footer=footer,
         )
         if color:
             sys.stdout.write("\x1b[2J\x1b[H")
