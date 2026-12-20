@@ -3,7 +3,7 @@
 import unittest
 
 from iris.core.result import DiagnosticResult, Status
-from iris.interface.app import _page_content
+from iris.interface.app import _page_content, _workspace_view
 from iris.interface.input import parse_key_sequence
 from iris.interface.menu import NavigationMenu
 from iris.interface.renderer import render_layout, wrap_content
@@ -40,6 +40,18 @@ class NavigationMenuTests(unittest.TestCase):
     def test_empty_menu_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             NavigationMenu(())
+
+
+class WorkspaceViewTests(unittest.TestCase):
+    def test_workspace_scroll_is_clamped_to_last_page(self) -> None:
+        visible, offset = _workspace_view([str(i) for i in range(10)], 99, 4)
+        self.assertEqual(offset, 6)
+        self.assertEqual(visible, ["6", "7", "8", "9"])
+
+    def test_workspace_scroll_does_not_go_below_zero(self) -> None:
+        visible, offset = _workspace_view(["a", "b", "c"], -5, 2)
+        self.assertEqual(offset, 0)
+        self.assertEqual(visible, ["a", "b"])
 
 
 class PageContentTests(unittest.TestCase):
