@@ -58,7 +58,7 @@ def _read_windows_dns() -> dict[str, list[str]]:
     servers: list[str] = []
     collecting = False
     for line in completed.stdout.splitlines():
-        label_match = re.match(r"^\s*DNS Servers?\s*:\s*(.*?)\s*$", line, re.IGNORECASE)
+        label_match = re.match(r"^\s*DNS Servers?(?:\s*\.)*\s*:\s*(.*?)\s*$", line, re.IGNORECASE)
         if label_match:
             collecting = True
             candidate = label_match.group(1)
