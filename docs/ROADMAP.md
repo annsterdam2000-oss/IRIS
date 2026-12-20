@@ -20,7 +20,7 @@ This roadmap describes intended development stages. Items are not complete until
 ## 2. System and network information
 
 - [x] System information
-- [x] Network interface enumeration (names and indices)
+- [x] Network interface enumeration (names and indices)\n- [x] Per-interface IPv4/IPv6 addresses, MAC addresses, and adapter state where supported
 - [x] Local IP configuration (hostname-based view)
 - [x] Default gateway information (IPv4)
 - [x] DNS configuration and name-resolution checks
