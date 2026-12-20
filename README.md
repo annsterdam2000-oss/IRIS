@@ -40,12 +40,12 @@ Implemented checks: system information, network interface names/indices, hostnam
 
 ## Interface
 
-The TUI uses a persistent navigation panel and a separate workspace. Launch it with:
+The TUI uses a persistent navigation panel and a separate workspace. Launch it with:\n\n```bash\npython -m iris --tui\n```
 
 | Key | Action |
 | --- | --- |
 | ↑ / ↓ | Navigate |
-| Enter | Open selected section |
+| Enter | Open selected section / run Full Scan |
 | Esc | Go back |
 | Tab | Switch focus |
 | F1 | Help |
