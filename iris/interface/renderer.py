@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+import textwrap
 
 from iris.interface.colors import BOLD, CYAN, DIM, MUTED, paint
 
@@ -20,6 +21,24 @@ def _fit(text: str, width: int) -> str:
     return clean[:width].ljust(width)
 
 
+def wrap_content(content: Sequence[str], width: int) -> list[str]:
+    """Wrap workspace lines so long diagnostic values remain readable."""
+    width = max(1, width)
+    wrapped: list[str] = []
+    for line in content:
+        value = str(line)
+        parts = textwrap.wrap(
+            value,
+            width=width,
+            break_long_words=True,
+            break_on_hyphens=False,
+            replace_whitespace=False,
+            drop_whitespace=True,
+        )
+        wrapped.extend(parts or [""])
+    return wrapped
+
+
 def render_layout(
     title: str,
     menu_items: Sequence[str],
@@ -30,6 +49,7 @@ def render_layout(
     *,
     focused: str = "menu",
     color: bool = True,
+    footer: str | None = None,
 ) -> str:
     """Render a persistent sidebar and a separate workspace pane."""
     width = max(MIN_WIDTH, width)
@@ -41,7 +61,7 @@ def render_layout(
     lines.append("+" + "-" * (sidebar + 1) + "+" + "-" * (workspace + 2) + "+")
 
     visible_menu = list(menu_items)[:inner_height]
-    visible_content = list(content)[:inner_height]
+    visible_content = wrap_content(content, workspace)[:inner_height]
     for row in range(inner_height):
         if row < len(visible_menu):
             marker = ">" if row == selected_index else " "
@@ -54,6 +74,6 @@ def render_layout(
         lines.append("| " + _fit(label, sidebar) + " | " + _fit(body, workspace) + " |")
 
     lines.append("+" + "-" * (sidebar + 1) + "+" + "-" * (workspace + 2) + "+")
-    footer = "↑/↓ Navigate  Enter Select  Tab Focus  F1 Help  F5 Refresh  Q Quit"
-    lines.append(paint(footer[:width], MUTED, enabled=color))
+    footer_text = footer or "↑/↓ Navigate  Enter Select  Tab Focus  F1 Help  F5 Refresh  Q Quit"
+    lines.append(paint(footer_text[:width], MUTED, enabled=color))
     return "\n".join(lines)
