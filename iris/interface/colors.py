@@ -5,12 +5,12 @@ from __future__ import annotations
 import os
 
 
-RESET = "\\x1b[0m"
-BOLD = "\\x1b[1m"
-DIM = "\\x1b[2m"
-CYAN = "\\x1b[36m"
-WHITE = "\\x1b[97m"
-MUTED = "\\x1b[90m"
+RESET = "\x1b[0m"
+BOLD = "\x1b[1m"
+DIM = "\x1b[2m"
+CYAN = "\x1b[36m"
+WHITE = "\x1b[97m"
+MUTED = "\x1b[90m"
 
 
 def supports_ansi() -> bool:
