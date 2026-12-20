@@ -130,10 +130,10 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
             color=color,
         )
         if color:
-            sys.stdout.write("\\x1b[2J\\x1b[H")
+            sys.stdout.write("\x1b[2J\x1b[H")
         else:
-            sys.stdout.write("\\n" * 2)
-        sys.stdout.write(frame + "\\n")
+            sys.stdout.write("\n" * 2)
+        sys.stdout.write(frame + "\n")
         sys.stdout.flush()
 
         key = read_key()
