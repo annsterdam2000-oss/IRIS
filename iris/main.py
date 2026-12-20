@@ -82,6 +82,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Read-only system and network diagnostics.",
     )
     parser.add_argument("--lang", choices=("en", "ru"), default="en")
+    parser.add_argument("--tui", action="store_true", help="Launch the interactive terminal interface.")
     parser.add_argument(
         "--export",
         metavar="FILE",
@@ -184,6 +185,10 @@ def export_report(results: Sequence[DiagnosticResult], destination: str | Path) 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run IRIS and display or export the collected diagnostic results."""
     args = _parser().parse_args(argv)
+    if args.tui:
+        from iris.interface.app import run_tui
+
+        return run_tui(language=args.lang, include_connectivity=not args.no_connectivity)
     results = collect_diagnostics(include_connectivity=not args.no_connectivity)
 
     if args.json:
