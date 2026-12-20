@@ -35,9 +35,19 @@ PAGE_MODULES = {
 
 
 def _page_content(key: str, results: Sequence[DiagnosticResult], language: str) -> list[str]:
+    russian = language == "ru"
     if key == "settings":
+        if russian:
+            return ["Язык: " + language.upper(), "Диагностика только для чтения", "Системные настройки не изменяются."]
         return ["Language: " + language.upper(), "Read-only diagnostics", "No system settings are modified."]
     if key == "export":
+        if russian:
+            return [
+                "Экспорт отчётов из командной строки:",
+                "iris --export report.json",
+                "iris --export report.txt",
+                "Отчёт содержит собранные диагностические данные.",
+            ]
         return [
             "Export reports from the command line:",
             "iris --export report.json",
@@ -47,23 +57,32 @@ def _page_content(key: str, results: Sequence[DiagnosticResult], language: str) 
     if key == "scan":
         key = "dashboard"
     if key == "dashboard":
-        lines = ["Diagnostic overview", ""]
+        lines = ["Обзор диагностики" if russian else "Diagnostic overview", ""]
+        module_names = {
+            "system_info": "Система",
+            "network_interfaces": "Сетевые интерфейсы",
+            "ip_config": "IP-конфигурация",
+            "gateway_check": "Шлюз",
+            "dns_check": "DNS",
+            "connectivity": "Подключение",
+        }
         for result in results:
             status = STATUS_LABELS[language][result.status]
-            lines.append(f"[{status}] {result.module}: {result.summary}")
+            name = module_names.get(result.module, result.module) if russian else result.module
+            lines.append(f"[{status}] {name}: {result.summary}")
         lines.append("")
-        lines.append(f"Modules completed: {len(results)}")
+        lines.append(("Выполнено модулей: " if russian else "Modules completed: ") + str(len(results)))
         return lines
 
     module = PAGE_MODULES.get(key)
     result = next((item for item in results if item.module == module), None)
     if result is None:
-        return ["No result is available for this section."]
-    lines = [result.summary, "", "Status: " + STATUS_LABELS[language][result.status]]
+        return ["Нет результата для этого раздела." if russian else "No result is available for this section."]
+    lines = [result.summary, "", ("Статус: " if russian else "Status: ") + STATUS_LABELS[language][result.status]]
     if result.error:
-        lines.append("Error: " + result.error)
+        lines.append(("Ошибка: " if russian else "Error: ") + result.error)
     if result.details:
-        lines.append("Details:")
+        lines.append("Подробности:" if russian else "Details:")
         lines.extend(f"  {name}: {value}" for name, value in result.details.items())
     return lines
 
