@@ -77,4 +77,4 @@ IRIS is in active early development. The shared result model, resilient module r
 
 ## License
 
-A license has not yet been selected. Until one is added, the project is not granted an open-source license by this README.
+IRIS is released under the [MIT License](LICENSE). See the `LICENSE` file for the full license text.
