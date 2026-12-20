@@ -87,6 +87,14 @@ def _page_content(key: str, results: Sequence[DiagnosticResult], language: str) 
     return lines
 
 
+def _workspace_view(content: Sequence[str], scroll: int, viewport: int) -> tuple[list[str], int]:
+    """Return a bounded workspace slice and its normalized scroll offset."""
+    viewport = max(1, viewport)
+    max_scroll = max(0, len(content) - viewport)
+    normalized_scroll = min(max(0, scroll), max_scroll)
+    return list(content[normalized_scroll:normalized_scroll + viewport]), normalized_scroll
+
+
 def _help_content(language: str) -> list[str]:
     if language == "ru":
         return [
@@ -143,9 +151,7 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
         wrapped_content = wrap_content(content, workspace_width)
         viewport_height = layout_height - 4
         if focus == "workspace":
-            max_scroll = max(0, len(wrapped_content) - viewport_height)
-            scroll = min(scroll, max_scroll)
-            visible_content = wrapped_content[scroll:scroll + viewport_height]
+            visible_content, scroll = _workspace_view(wrapped_content, scroll, viewport_height)
         else:
             visible_content = wrapped_content[:viewport_height]
 
