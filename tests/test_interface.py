@@ -9,16 +9,16 @@ from iris.interface.renderer import render_layout
 
 class KeyParsingTests(unittest.TestCase):
     def test_arrow_and_function_keys(self) -> None:
-        self.assertEqual(parse_key_sequence("\\x1b[A"), "UP")
-        self.assertEqual(parse_key_sequence("\\x1b[B"), "DOWN")
-        self.assertEqual(parse_key_sequence("\\x1bOP"), "F1")
-        self.assertEqual(parse_key_sequence("\\x1b[15~"), "F5")
+        self.assertEqual(parse_key_sequence("\x1b[A"), "UP")
+        self.assertEqual(parse_key_sequence("\x1b[B"), "DOWN")
+        self.assertEqual(parse_key_sequence("\x1bOP"), "F1")
+        self.assertEqual(parse_key_sequence("\x1b[15~"), "F5")
 
     def test_common_keys(self) -> None:
-        self.assertEqual(parse_key_sequence("\\r"), "ENTER")
-        self.assertEqual(parse_key_sequence("\\t"), "TAB")
+        self.assertEqual(parse_key_sequence("\r"), "ENTER")
+        self.assertEqual(parse_key_sequence("\t"), "TAB")
         self.assertEqual(parse_key_sequence("q"), "QUIT")
-        self.assertEqual(parse_key_sequence("\\x1b"), "ESC")
+        self.assertEqual(parse_key_sequence("\x1b"), "ESC")
 
 
 class NavigationMenuTests(unittest.TestCase):
