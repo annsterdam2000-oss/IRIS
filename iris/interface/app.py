@@ -189,9 +189,7 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
         if key == "ENTER" and focus == "menu":
             if menu.selected.key == "scan":
                 results = collect_diagnostics(include_connectivity=include_connectivity)
-            elif menu.selected.key == "settings":
-                pass
+            focus = "workspace"
             scroll = 0
-
             continue
     return 0
