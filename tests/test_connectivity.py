@@ -16,7 +16,7 @@ class ConnectivityTests(unittest.TestCase):
             (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("203.0.113.10", 443))
         ]
         connection = MagicMock()
-        mock_socket.return_value = connection
+        mock_socket.return_value.__enter__.return_value = connection
 
         result = collect_connectivity_info("example.test")
 
@@ -25,7 +25,7 @@ class ConnectivityTests(unittest.TestCase):
         self.assertTrue(result.details["tcp_connected"])
         self.assertEqual(result.details["connected_address"], "203.0.113.10")
         connection.connect.assert_called_once_with(("203.0.113.10", 443))
-        connection.close.assert_called_once()
+        mock_socket.return_value.__exit__.assert_called_once()
 
     @patch("iris.modules.connectivity.socket.socket")
     @patch("iris.modules.connectivity.socket.getaddrinfo")
@@ -37,7 +37,7 @@ class ConnectivityTests(unittest.TestCase):
         ]
         connection = MagicMock()
         connection.connect.side_effect = TimeoutError("timed out")
-        mock_socket.return_value = connection
+        mock_socket.return_value.__enter__.return_value = connection
 
         result = collect_connectivity_info("example.test")
 
