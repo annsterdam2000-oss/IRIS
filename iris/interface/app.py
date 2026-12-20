@@ -30,7 +30,7 @@ PAGE_MODULES = {
     "ip": "ip_config",
     "gateway": "gateway_check",
     "dns": "dns_check",
-    "connectivity": "connectivity_check",
+    "connectivity": "connectivity",
 }
 
 
