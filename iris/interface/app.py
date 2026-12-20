@@ -174,3 +174,5 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
                 pass
             scroll = 0
 
+            continue
+    return 0
