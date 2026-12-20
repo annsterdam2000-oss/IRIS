@@ -2,6 +2,8 @@
 
 import unittest
 
+from iris.core.result import DiagnosticResult, Status
+from iris.interface.app import _page_content
 from iris.interface.input import parse_key_sequence
 from iris.interface.menu import NavigationMenu
 from iris.interface.renderer import render_layout
@@ -38,6 +40,24 @@ class NavigationMenuTests(unittest.TestCase):
     def test_empty_menu_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             NavigationMenu(())
+
+
+class PageContentTests(unittest.TestCase):
+    def test_russian_dashboard_labels_are_localized(self) -> None:
+        output = _page_content("dashboard", [], "ru")
+        self.assertIn("Обзор диагностики", output[0])
+        self.assertTrue(any("Выполнено модулей" in line for line in output))
+
+    def test_connectivity_page_uses_connectivity_result(self) -> None:
+        result = DiagnosticResult(
+            module="connectivity",
+            status=Status.OK,
+            summary="TCP connection succeeded.",
+            details={"tcp_connected": True},
+        )
+        output = _page_content("connectivity", [result], "en")
+        self.assertIn("TCP connection succeeded.", output)
+        self.assertIn("Status: OK", output)
 
 
 class RendererTests(unittest.TestCase):
