@@ -13,31 +13,31 @@ This roadmap describes intended development stages. Items are not complete until
 
 - [ ] Add platform detection
 - [ ] Add application configuration
-- [ ] Add language selection (English and Russian)
-- [ ] Define a common result format for diagnostic modules
-- [ ] Add module-level error isolation and logging
+- [x] Add language selection (English and Russian)
+- [x] Define a common result format for diagnostic modules
+- [x] Add module-level error isolation (logging remains future work)
 
 ## 2. System and network information
 
-- [ ] System information
-- [ ] Network interface enumeration
-- [ ] Local IP configuration
-- [ ] Default gateway information
-- [ ] DNS configuration and name-resolution checks
-- [ ] Basic connectivity checks
+- [x] System information
+- [x] Network interface enumeration (names and indices)
+- [x] Local IP configuration (hostname-based view)
+- [x] Default gateway information (IPv4)
+- [x] DNS configuration and name-resolution checks
+- [x] Basic connectivity checks
 
 ## 3. Terminal interface
 
-- [ ] Cross-platform keyboard input
-- [ ] ANSI rendering with capability detection
-- [ ] Persistent navigation panel and workspace
-- [ ] Keyboard navigation and help screen
+- [x] Cross-platform keyboard input
+- [x] ANSI rendering with capability detection
+- [x] Persistent navigation panel and workspace
+- [x] Keyboard navigation and help screen
 - [ ] Simplified fallback mode
 
 ## 4. Reports
 
-- [ ] TXT report export
-- [ ] JSON report export
+- [x] TXT report export
+- [x] JSON report export
 - [ ] Clear handling of unavailable or restricted fields
 - [ ] Review reports for accidental disclosure of sensitive local information
 
