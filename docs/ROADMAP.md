@@ -7,7 +7,7 @@ This roadmap describes intended development stages. Items are not complete until
 - [x] Create the repository and initial project documentation
 - [x] Define the cross-platform and read-only design principles
 - [ ] Establish package structure and contribution conventions
-- [ ] Add a minimal test setup
+- [x] Add a minimal test setup
 
 ## 1. Core
 
@@ -44,7 +44,7 @@ This roadmap describes intended development stages. Items are not complete until
 ## 5. Quality and release
 
 - [ ] Windows, Linux, and macOS testing
-- [ ] Unit tests for core modules
+- [x] Unit tests for core modules
 - [ ] Documentation and usage examples
 - [ ] Select and add an open-source license
 - [ ] Prepare the first tagged release
