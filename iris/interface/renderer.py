@@ -35,7 +35,7 @@ def render_layout(
     width = max(MIN_WIDTH, width)
     height = max(MIN_HEIGHT, height)
     sidebar = min(SIDEBAR_WIDTH, max(14, width // 3))
-    workspace = width - sidebar - 3
+    workspace = max(1, width - sidebar - 7)
     inner_height = height - 4
     lines = [paint(" IRIS ", BOLD, CYAN, enabled=color) + " " + paint(title, DIM, enabled=color)]
     lines.append("+" + "-" * (sidebar + 1) + "+" + "-" * (workspace + 2) + "+")
