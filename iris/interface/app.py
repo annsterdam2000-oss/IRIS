@@ -1,0 +1,176 @@
+"""Interactive keyboard-driven terminal interface for IRIS."""
+
+from __future__ import annotations
+
+import shutil
+import sys
+from collections.abc import Sequence
+
+from iris.core.result import DiagnosticResult, Status
+from iris.interface.colors import supports_ansi
+from iris.interface.input import read_key
+from iris.interface.menu import DEFAULT_MENU, NavigationMenu
+from iris.interface.renderer import render_layout
+from iris.main import collect_diagnostics
+
+
+MENU_LABELS = {
+    "en": [item.label for item in DEFAULT_MENU],
+    "ru": ["Обзор", "Система", "Интерфейсы", "IP-конфигурация", "Шлюз", "DNS", "Подключение", "Полная проверка", "Экспорт", "Настройки"],
+}
+
+STATUS_LABELS = {
+    "en": {Status.OK: "OK", Status.INFO: "INFO", Status.WARNING: "WARNING", Status.ERROR: "ERROR"},
+    "ru": {Status.OK: "НОРМА", Status.INFO: "ИНФО", Status.WARNING: "ВНИМАНИЕ", Status.ERROR: "ОШИБКА"},
+}
+
+PAGE_MODULES = {
+    "system": "system_info",
+    "interfaces": "network_interfaces",
+    "ip": "ip_config",
+    "gateway": "gateway_check",
+    "dns": "dns_check",
+    "connectivity": "connectivity_check",
+}
+
+
+def _page_content(key: str, results: Sequence[DiagnosticResult], language: str) -> list[str]:
+    if key == "settings":
+        return ["Language: " + language.upper(), "Read-only diagnostics", "No system settings are modified."]
+    if key == "export":
+        return [
+            "Export reports from the command line:",
+            "iris --export report.json",
+            "iris --export report.txt",
+            "The report contains collected diagnostic details.",
+        ]
+    if key == "scan":
+        key = "dashboard"
+    if key == "dashboard":
+        lines = ["Diagnostic overview", ""]
+        for result in results:
+            status = STATUS_LABELS[language][result.status]
+            lines.append(f"[{status}] {result.module}: {result.summary}")
+        lines.append("")
+        lines.append(f"Modules completed: {len(results)}")
+        return lines
+
+    module = PAGE_MODULES.get(key)
+    result = next((item for item in results if item.module == module), None)
+    if result is None:
+        return ["No result is available for this section."]
+    lines = [result.summary, "", "Status: " + STATUS_LABELS[language][result.status]]
+    if result.error:
+        lines.append("Error: " + result.error)
+    if result.details:
+        lines.append("Details:")
+        lines.extend(f"  {name}: {value}" for name, value in result.details.items())
+    return lines
+
+
+def _help_content(language: str) -> list[str]:
+    if language == "ru":
+        return [
+            "УПРАВЛЕНИЕ",
+            "↑ / ↓   Перемещение по меню или прокрутка",
+            "Enter   Открыть выбранный раздел",
+            "Tab     Переключить фокус",
+            "Esc     Вернуть фокус меню",
+            "F1      Эта справка",
+            "F5      Повторить диагностику",
+            "Q       Выход",
+            "",
+            "IRIS работает в режиме только чтения.",
+        ]
+    return [
+        "KEYBOARD HELP",
+        "↑ / ↓   Move through menu or scroll content",
+        "Enter   Open selected section",
+        "Tab     Switch focus",
+        "Esc     Return focus to menu",
+        "F1      Show this help",
+        "F5      Refresh diagnostics",
+        "Q       Quit",
+        "",
+        "IRIS runs in read-only mode.",
+    ]
+
+
+def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
+    """Run the interactive terminal dashboard until the user quits."""
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        print("IRIS: interactive mode requires a terminal. Use --help for CLI options.", file=sys.stderr)
+        return 2
+
+    menu = NavigationMenu()
+    results = collect_diagnostics(include_connectivity=include_connectivity)
+    focus = "menu"
+    scroll = 0
+    help_visible = False
+    color = supports_ansi()
+
+    while True:
+        width, height = shutil.get_terminal_size((100, 28))
+        if help_visible:
+            content = _help_content(language)
+            title = "Help" if language == "en" else "Справка"
+        else:
+            content = _page_content(menu.selected.key, results, language)
+            title = menu.selected.label if language == "en" else MENU_LABELS["ru"][menu.selected_index]
+        if focus == "workspace":
+            content = content[scroll:]
+        frame = render_layout(
+            title,
+            MENU_LABELS[language],
+            menu.selected_index,
+            content,
+            width=width,
+            height=height,
+            focused=focus,
+            color=color,
+        )
+        if color:
+            sys.stdout.write("\\x1b[2J\\x1b[H")
+        else:
+            sys.stdout.write("\\n" * 2)
+        sys.stdout.write(frame + "\\n")
+        sys.stdout.flush()
+
+        key = read_key()
+        if key in ("QUIT", "CTRL_C"):
+            return 0
+        if key == "TAB":
+            focus = "workspace" if focus == "menu" else "menu"
+            continue
+        if key == "ESC":
+            help_visible = False
+            focus = "menu"
+            scroll = 0
+            continue
+        if key == "F1":
+            help_visible = not help_visible
+            scroll = 0
+            continue
+        if key == "F5":
+            results = collect_diagnostics(include_connectivity=include_connectivity)
+            scroll = 0
+            continue
+        if key == "UP":
+            if focus == "menu" and not help_visible:
+                menu.move(-1)
+            else:
+                scroll = max(0, scroll - 1)
+            continue
+        if key == "DOWN":
+            if focus == "menu" and not help_visible:
+                menu.move(1)
+            else:
+                scroll += 1
+            continue
+        if key == "ENTER" and focus == "menu":
+            if menu.selected.key == "scan":
+                results = collect_diagnostics(include_connectivity=include_connectivity)
+            elif menu.selected.key == "settings":
+                pass
+            scroll = 0
+
