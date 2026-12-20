@@ -44,7 +44,7 @@ def read_key() -> str:
         import msvcrt
 
         first = msvcrt.getwch()
-        if first in ("\\x00", "\\xe0"):
+        if first in ("\x00", "\xe0"):
             second = msvcrt.getwch()
             return {"H": "UP", "P": "DOWN", "K": "LEFT", "M": "RIGHT",
                     ";": "F1", "?": "F5"}.get(second, "UNKNOWN")
@@ -62,7 +62,7 @@ def read_key() -> str:
     try:
         tty.setraw(descriptor)
         first = stream.read(1)
-        if first != "\\x1b":
+        if first != "\x1b":
             return parse_key_sequence(first)
         sequence = first
         while len(sequence) < 6 and select.select([stream], [], [], 0.025)[0]:
