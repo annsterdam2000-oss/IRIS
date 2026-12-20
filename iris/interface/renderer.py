@@ -16,7 +16,7 @@ def _fit(text: str, width: int) -> str:
     """Clip a line to the available width and pad it to a fixed width."""
     if width <= 0:
         return ""
-    clean = str(text).replace("\\n", " ").replace("\\r", " ")
+    clean = str(text).replace("\n", " ").replace("\r", " ")
     return clean[:width].ljust(width)
 
 
@@ -56,4 +56,4 @@ def render_layout(
     lines.append("+" + "-" * (sidebar + 1) + "+" + "-" * (workspace + 2) + "+")
     footer = "↑/↓ Navigate  Enter Select  Tab Focus  F1 Help  F5 Refresh  Q Quit"
     lines.append(paint(footer[:width], MUTED, enabled=color))
-    return "\\n".join(lines)
+    return "\n".join(lines)
