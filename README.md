@@ -36,7 +36,7 @@ IRIS is a cross-platform network information and diagnostics utility written in 
 | Connectivity | Basic local-network and internet reachability checks |
 | Reports | Export diagnostic results to TXT or JSON |
 
-The feature list is a development plan and does not imply that these modules are already implemented.
+Implemented diagnostic modules: System information, network interface names/indices, hostname-based IP information, default IPv4 gateway discovery, DNS configuration inspection, and a basic DNS/TCP connectivity check. The implementation is still evolving; see the project status below.
 
 ## Interface
 
@@ -71,7 +71,7 @@ English can be selected explicitly with `--lang en`.
 
 ## Project status
 
-IRIS is at the initial planning/scaffolding stage. Features described above are planned and may not be available yet.
+IRIS is in active early development. The shared result model, module runner, initial diagnostic modules, and unit tests are present. The interactive TUI, complete per-interface address/state discovery, and TXT/JSON report export are not implemented yet. Tests have been added, but should be run locally on Windows, Linux, and macOS before treating cross-platform behavior as verified.
 
 ## License
 
