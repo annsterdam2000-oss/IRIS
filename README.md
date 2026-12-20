@@ -4,7 +4,7 @@
 
 > SEE THE NETWORK. UNDERSTAND THE SYSTEM.
 
-IRIS is a cross-platform, read-only network information and diagnostics utility written in Python. The current version provides a command-line dashboard and TXT/JSON report export. A keyboard-driven terminal interface is planned.
+IRIS is a cross-platform, read-only network information and diagnostics utility written in Python. The current version provides a command-line dashboard, an interactive keyboard-driven terminal interface, and TXT/JSON report export.
 
 ## Goals
 
@@ -40,7 +40,7 @@ Implemented checks: system information, network interface names/indices, hostnam
 
 ## Interface
 
-The planned TUI uses a persistent navigation panel and a separate workspace.
+The TUI uses a persistent navigation panel and a separate workspace. Launch it with:
 
 | Key | Action |
 | --- | --- |
@@ -52,14 +52,16 @@ The planned TUI uses a persistent navigation panel and a separate workspace.
 | F5 | Refresh |
 | Q | Quit |
 
-A simplified non-interactive mode is planned for terminals that cannot support the full interface.
+The TUI uses only the Python standard library. It requires an interactive terminal; if one is unavailable, IRIS prints a clear error and exits.
 
 ## Localization
 
-English is the default language. Russian can be selected with:
+English is the default language. Both the CLI and TUI support Russian. Select it with:
 
 ```bash
 python -m iris --lang ru
+python -m iris --tui
+python -m iris --tui --lang ru
 ```
 
 English can be selected explicitly with `--lang en`.
@@ -71,7 +73,7 @@ English can be selected explicitly with `--lang en`.
 
 ## Project status
 
-IRIS is in active early development. The shared result model, resilient module runner, initial diagnostic modules, CLI dashboard, and TXT/JSON export are implemented. The interactive TUI and complete per-interface address/state discovery are not implemented yet. Unit tests have been added, but have not yet been executed in this development workflow; run `python -m unittest discover -s tests` locally and verify behavior on Windows, Linux, and macOS.
+IRIS is in active early development. The shared result model, resilient module runner, initial diagnostic modules, CLI dashboard, interactive TUI foundation, and TXT/JSON export are implemented. Interface discovery is currently limited to names and indices; IP configuration is hostname-based, and full per-interface address/state discovery remains future work. Unit tests have been added, but have not yet been executed in this development workflow; run `python -m unittest discover -s tests` locally and verify behavior on Windows, Linux, and macOS.
 
 ## License
 
