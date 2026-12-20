@@ -184,7 +184,7 @@ def collect_network_interfaces() -> DiagnosticResult:
             "is_up": extra.get("is_up"),
         })
 
-    enriched = bool(platform_details)
+    enriched = any(name in platform_details for _, name in raw_interfaces)
     status = Status.OK if interfaces and enriched else Status.INFO
     if interfaces and enriched:
         summary = f"Found {len(interfaces)} network interface(s); per-interface details collected."
