@@ -29,11 +29,11 @@ IRIS is a cross-platform, read-only network information and diagnostics utility 
 | Module | Purpose |
 | --- | --- |
 | System information | Operating system, version, architecture, and device name |
-| Network interfaces | Available interfaces and their state |
-| IP configuration | Local IPv4/IPv6 addresses and subnet information |
+| Network interfaces | Enumerate interface names and indices |
+| IP configuration | Hostname-resolved local IPv4/IPv6 addresses |
 | Gateway | Default gateway information and basic checks |
 | DNS | Resolver configuration and name-resolution checks |
-| Connectivity | Basic local-network and internet reachability checks |
+| Connectivity | DNS resolution and one TCP connection to a configured target |
 | Reports | Export diagnostic results to TXT or JSON |
 
 Implemented checks: system information, network interface names/indices, hostname-based IP information, default IPv4 gateway discovery, DNS configuration inspection, and a basic DNS/TCP connectivity check. The connectivity check contacts one configured target (`example.com:443` by default); it does not scan ports.
@@ -73,7 +73,7 @@ English can be selected explicitly with `--lang en`.
 
 ## Project status
 
-IRIS is in active early development. The shared result model, resilient module runner, initial diagnostic modules, CLI dashboard, interactive TUI foundation, and TXT/JSON export are implemented. Interface discovery is currently limited to names and indices; IP configuration is hostname-based, and full per-interface address/state discovery remains future work. Unit tests have been added, but have not yet been executed in this development workflow; run `python -m unittest discover -s tests` locally and verify behavior on Windows, Linux, and macOS.
+IRIS is in active early development. The shared result model, resilient module runner, initial diagnostic modules, CLI dashboard, interactive TUI foundation, and TXT/JSON export are implemented. Interface discovery is currently limited to names and indices; IP configuration is hostname-based, and full per-interface address/state discovery remains future work. Unit tests run automatically through GitHub Actions on Windows, Linux, and macOS with Python 3.11 and 3.12. The latest run has completed the test step successfully on all six platform/version combinations. Manual interactive-terminal checks are still recommended.
 
 ## License
 
