@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 import sys
 from collections.abc import Sequence
@@ -89,6 +90,11 @@ def _parser() -> argparse.ArgumentParser:
         help="Save a diagnostic report as .json or .txt.",
     )
     parser.add_argument(
+        "--redact",
+        action="store_true",
+        help="Redact local identifiers from an exported report.",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Write the diagnostic results as JSON to standard output.",
@@ -164,16 +170,47 @@ def render_dashboard(
     return "\n".join(lines)
 
 
-def export_report(results: Sequence[DiagnosticResult], destination: str | Path) -> Path:
-    """Write results as JSON or plain text, based on the file extension."""
+_SENSITIVE_KEYS = {
+    "hostname", "python_executable", "address", "mac_address",
+    "gateway", "servers", "search_domains", "connected_address",
+}
+
+
+def _redact_data(value: object, key: str | None = None) -> object:
+    """Recursively redact local identifiers while preserving report structure."""
+    if key in _SENSITIVE_KEYS:
+        if isinstance(value, list):
+            return ["[REDACTED]" for _ in value]
+        return "[REDACTED]"
+    if isinstance(value, dict):
+        return {name: _redact_data(item, name) for name, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_data(item) for item in value]
+    if isinstance(value, str):
+        value = re.sub(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])", "[REDACTED-IP]", value)
+        value = re.sub(r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{0,}(?![\w:])", "[REDACTED-IP]", value)
+    return value
+
+
+def export_report(
+    results: Sequence[DiagnosticResult],
+    destination: str | Path,
+    redact: bool = False,
+) -> Path:
+    """Write results as JSON or plain text, optionally redacting local identifiers."""
     path = Path(destination)
     suffix = path.suffix.casefold()
+    payload = [result.to_dict() for result in results]
+    if redact:
+        payload = _redact_data(payload)
 
     if suffix == ".json":
-        payload = [result.to_dict() for result in results]
         content = json.dumps(payload, ensure_ascii=False, indent=2)
     elif suffix == ".txt":
-        content = render_dashboard(results, show_details=True)
+        if redact:
+            content = json.dumps(payload, ensure_ascii=False, indent=2)
+        else:
+            content = render_dashboard(results, show_details=True)
     else:
         raise ValueError("Report extension must be .json or .txt")
 
@@ -198,7 +235,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.export:
         try:
-            path = export_report(results, args.export)
+            path = export_report(results, args.export, redact=args.redact)
         except (OSError, ValueError) as exc:
             print(f"IRIS: {type(exc).__name__}: {exc}", file=sys.stderr)
             return 2
