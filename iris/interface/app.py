@@ -261,6 +261,9 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
             sys.stdout.write("\n" + prompt)
             sys.stdout.flush()
             filename = input().strip() or "iris-report"
+            redact_prompt = "Скрыть локальные идентификаторы? [Y/n]: " if language == "ru" else "Redact local identifiers? [Y/n]: "
+            redact_answer = input(redact_prompt).strip().casefold()
+            redact = redact_answer not in ("n", "no", "н", "нет")
             try:
                 destination = _export_destination(filename, export_format)
                 if destination.exists():
@@ -269,7 +272,7 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
                     if confirm not in ("y", "yes", "д", "да"):
                         export_message = "Экспорт отменён." if language == "ru" else "Export cancelled."
                         continue
-                saved = export_report(results, destination)
+                saved = export_report(results, destination, redact=redact)
                 export_message = f"Отчёт сохранён: {saved}" if language == "ru" else f"Report saved: {saved}"
             except (OSError, ValueError) as exc:
                 export_message = f"Ошибка экспорта: {exc}" if language == "ru" else f"Export error: {exc}"
