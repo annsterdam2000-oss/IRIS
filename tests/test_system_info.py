@@ -17,6 +17,21 @@ class SystemInfoTests(unittest.TestCase):
         self.assertIn("os_name", result.details)
         self.assertIn("architecture", result.details)
         self.assertIn("python_version", result.details)
+        self.assertIn("logical_cpu_count", result.details)
+        self.assertIn("memory", result.details)
+        self.assertIn("system_disk", result.details)
+        self.assertIn("total_bytes", result.details["memory"])
+        self.assertIn("free_bytes", result.details["system_disk"])
+
+    def test_capacity_values_are_non_negative_or_unavailable(self) -> None:
+        result = collect_system_info()
+        for section, keys in (
+            ("memory", ("total_bytes", "available_bytes")),
+            ("system_disk", ("total_bytes", "used_bytes", "free_bytes")),
+        ):
+            for key in keys:
+                value = result.details[section][key]
+                self.assertTrue(value is None or (isinstance(value, int) and value >= 0))
 
     def test_details_are_json_compatible(self) -> None:
         result = collect_system_info()
