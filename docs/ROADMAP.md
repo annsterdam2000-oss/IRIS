@@ -11,7 +11,7 @@ This roadmap describes intended development stages. Items are not complete until
 
 ## 1. Core
 
-- [ ] Add platform detection
+- [ ] Add centralized platform detection
 - [ ] Add application configuration
 - [x] Add language selection (English and Russian)
 - [x] Define a common result format for diagnostic modules
@@ -20,7 +20,8 @@ This roadmap describes intended development stages. Items are not complete until
 ## 2. System and network information
 
 - [x] System information
-- [x] Network interface enumeration (names and indices)\n- [x] Per-interface IPv4/IPv6 addresses, MAC addresses, and adapter state where supported
+- [x] Network interface enumeration (names and indices)
+- [x] Per-interface IPv4/IPv6 addresses, MAC addresses, and adapter state where supported
 - [x] Local IP configuration (hostname-based view)
 - [x] Default gateway information (IPv4)
 - [x] DNS configuration and name-resolution checks
@@ -44,8 +45,8 @@ This roadmap describes intended development stages. Items are not complete until
 
 ## 5. Quality and release
 
-- [ ] Windows, Linux, and macOS testing
-- [x] Unit tests for core modules
-- [ ] Documentation and usage examples
-- [ ] Select and add an open-source license
+- [x] Automated CI test matrix on Windows, Linux, and macOS (Python 3.11 and 3.12)
+- [ ] Manual interactive-terminal checks on Windows, Linux, and macOS
+- [x] Documentation and basic usage examples
+- [x] Select and add an open-source license (MIT)
 - [ ] Prepare the first tagged release
