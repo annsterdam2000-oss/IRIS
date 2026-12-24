@@ -90,6 +90,21 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(payload[0]["details"]["hostname"], "[REDACTED]")
         self.assertNotIn("/home/user/python", destination.read_text(encoding="utf-8"))
 
+    def test_redacted_text_export_stays_plain_text(self) -> None:
+        results = [DiagnosticResult(
+            module="gateway_check",
+            status=Status.OK,
+            summary="Default IPv4 gateway: 192.168.1.1",
+            details={"gateway": "192.168.1.1"},
+        )]
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "private.txt"
+            export_report(results, destination, redact=True)
+            output = destination.read_text(encoding="utf-8")
+        self.assertIn("REDACTED DIAGNOSTIC REPORT", output)
+        self.assertIn("[REDACTED-IP]", output)
+        self.assertNotIn("192.168.1.1", output)
+
     def test_unknown_export_extension_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory) / "report.csv"
