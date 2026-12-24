@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import sys
+from pathlib import Path
 from collections.abc import Sequence
 
 from iris.core.result import DiagnosticResult, Status
@@ -11,7 +12,7 @@ from iris.interface.colors import supports_ansi
 from iris.interface.input import read_key
 from iris.interface.menu import DEFAULT_MENU, NavigationMenu
 from iris.interface.renderer import render_layout, wrap_content
-from iris.main import collect_diagnostics
+from iris.main import collect_diagnostics, export_report
 
 
 MENU_LABELS = {
@@ -87,6 +88,34 @@ def _page_content(key: str, results: Sequence[DiagnosticResult], language: str) 
     return lines
 
 
+def _export_destination(filename: str, file_format: str) -> Path:
+    """Validate an interactive export filename and apply its selected format."""
+    cleaned = filename.strip()
+    if not cleaned:
+        raise ValueError("A file name is required")
+    if file_format not in ("json", "txt"):
+        raise ValueError("Unsupported report format")
+    path = Path(cleaned).expanduser()
+    if path.suffix and path.suffix.casefold() != f".{file_format}":
+        raise ValueError(f"Selected format is .{file_format}; change the file extension")
+    if not path.suffix:
+        path = path.with_suffix(f".{file_format}")
+    return path
+
+
+def _export_content(language: str, selected_format: str, message: str | None = None) -> list[str]:
+    """Build the interactive export screen."""
+    russian = language == "ru"
+    lines = ["ЭКСПОРТ ОТЧЁТА" if russian else "REPORT EXPORT", ""]
+    lines.append("Выберите формат:" if russian else "Choose a format:")
+    lines.append(("▶ " if selected_format == "json" else "  ") + "JSON")
+    lines.append(("▶ " if selected_format == "txt" else "  ") + "TXT")
+    lines.extend(["", "Enter — продолжить   ↑/↓ — формат" if russian else "Enter — continue   ↑/↓ — format"])
+    if message:
+        lines.extend(["", message])
+    return lines
+
+
 def _workspace_view(content: Sequence[str], scroll: int, viewport: int) -> tuple[list[str], int]:
     """Return a bounded workspace slice and its normalized scroll offset."""
     viewport = max(1, viewport)
@@ -134,6 +163,8 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
     focus = "menu"
     scroll = 0
     help_visible = False
+    export_format = "json"
+    export_message: str | None = None
     color = supports_ansi()
 
     while True:
@@ -141,6 +172,9 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
         if help_visible:
             content = _help_content(language)
             title = "Help" if language == "en" else "Справка"
+        elif menu.selected.key == "export":
+            content = _export_content(language, export_format, export_message)
+            title = menu.selected.label if language == "en" else MENU_LABELS["ru"][menu.selected_index]
         else:
             content = _page_content(menu.selected.key, results, language)
             title = menu.selected.label if language == "en" else MENU_LABELS["ru"][menu.selected_index]
@@ -200,12 +234,18 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
         if key == "UP":
             if focus == "menu" and not help_visible:
                 menu.move(-1)
+            elif focus == "workspace" and menu.selected.key == "export":
+                export_format = "txt" if export_format == "json" else "json"
+                export_message = None
             else:
                 scroll = max(0, scroll - 1)
             continue
         if key == "DOWN":
             if focus == "menu" and not help_visible:
                 menu.move(1)
+            elif focus == "workspace" and menu.selected.key == "export":
+                export_format = "txt" if export_format == "json" else "json"
+                export_message = None
             else:
                 scroll += 1
             continue
@@ -213,6 +253,26 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
             if menu.selected.key == "scan":
                 results = collect_diagnostics(include_connectivity=include_connectivity)
             focus = "workspace"
+            scroll = 0
+            export_message = None
+            continue
+        if key == "ENTER" and focus == "workspace" and menu.selected.key == "export":
+            prompt = "Имя файла (Enter — iris-report): " if language == "ru" else "File name (Enter for iris-report): "
+            sys.stdout.write("\n" + prompt)
+            sys.stdout.flush()
+            filename = input().strip() or "iris-report"
+            try:
+                destination = _export_destination(filename, export_format)
+                if destination.exists():
+                    confirm_prompt = "Файл существует. Перезаписать? [y/N]: " if language == "ru" else "File exists. Overwrite? [y/N]: "
+                    confirm = input(confirm_prompt).strip().casefold()
+                    if confirm not in ("y", "yes", "д", "да"):
+                        export_message = "Экспорт отменён." if language == "ru" else "Export cancelled."
+                        continue
+                saved = export_report(results, destination)
+                export_message = f"Отчёт сохранён: {saved}" if language == "ru" else f"Report saved: {saved}"
+            except (OSError, ValueError) as exc:
+                export_message = f"Ошибка экспорта: {exc}" if language == "ru" else f"Export error: {exc}"
             scroll = 0
             continue
     return 0
