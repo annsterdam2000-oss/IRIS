@@ -3,7 +3,7 @@
 import unittest
 
 from iris.core.result import DiagnosticResult, Status
-from iris.interface.app import _page_content, _workspace_view
+from iris.interface.app import _export_destination, _export_content, _page_content, _workspace_view
 from iris.interface.input import parse_key_sequence
 from iris.interface.menu import NavigationMenu
 from iris.interface.renderer import render_layout, wrap_content
@@ -40,6 +40,27 @@ class NavigationMenuTests(unittest.TestCase):
     def test_empty_menu_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             NavigationMenu(())
+
+
+class ExportInterfaceTests(unittest.TestCase):
+    def test_export_destination_adds_selected_extension(self) -> None:
+        self.assertEqual(str(_export_destination("reports/session", "json")), "reports/session.json")
+
+    def test_export_destination_accepts_matching_extension_case_insensitively(self) -> None:
+        self.assertEqual(str(_export_destination("report.JSON", "json")), "report.JSON")
+
+    def test_export_destination_rejects_mismatched_extension(self) -> None:
+        with self.assertRaises(ValueError):
+            _export_destination("report.txt", "json")
+
+    def test_export_destination_rejects_empty_filename(self) -> None:
+        with self.assertRaises(ValueError):
+            _export_destination("  ", "txt")
+
+    def test_export_screen_shows_both_formats_and_selection(self) -> None:
+        content = _export_content("ru", "txt")
+        self.assertIn("▶ TXT", content)
+        self.assertTrue(any("JSON" in line for line in content))
 
 
 class WorkspaceViewTests(unittest.TestCase):
