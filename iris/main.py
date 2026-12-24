@@ -172,7 +172,7 @@ def render_dashboard(
 
 _SENSITIVE_KEYS = {
     "hostname", "python_executable", "address", "mac_address",
-    "gateway", "servers", "search_domains", "connected_address",
+    "gateway", "servers", "search_domains", "connected_address", "volume",
 }
 
 
