@@ -208,7 +208,15 @@ def export_report(
         content = json.dumps(payload, ensure_ascii=False, indent=2)
     elif suffix == ".txt":
         if redact:
-            content = json.dumps(payload, ensure_ascii=False, indent=2)
+            lines = ["IRIS — REDACTED DIAGNOSTIC REPORT", "=" * 68]
+            for item in payload:
+                lines.append(f"[{str(item['status']).upper()}] {item['module']}: {item['summary']}")
+                if item.get("error"):
+                    lines.append(f"Error: {item['error']}")
+                if item.get("details"):
+                    lines.append("Details:")
+                    lines.extend(f"  {name}: {value}" for name, value in item["details"].items())
+            content = "\n".join(lines)
         else:
             content = render_dashboard(results, show_details=True)
     else:
