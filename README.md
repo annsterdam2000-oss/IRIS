@@ -52,6 +52,8 @@ The TUI uses a persistent navigation panel and a separate workspace. Launch it w
 | F5 | Refresh |
 | Q | Quit |
 
+In the **Export** section, press Enter to open the filename prompt. Use ↑ / ↓ to choose JSON or TXT, then enter a destination path. The matching extension is added automatically when omitted; an existing file requires overwrite confirmation.
+
 The TUI uses only the Python standard library. It requires an interactive terminal; if one is unavailable, IRIS prints a clear error and exits.
 
 ## Localization
