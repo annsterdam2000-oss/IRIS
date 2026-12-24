@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from iris.core.result import DiagnosticResult, Status
-from iris.main import export_report, render_dashboard
+from iris.main import _redact_data, export_report, render_dashboard
 
 
 class DashboardTests(unittest.TestCase):
@@ -57,6 +57,38 @@ class DashboardTests(unittest.TestCase):
 
         self.assertIn("Diagnostic overview", output)
         self.assertIn("hostname: test-host", output)
+
+    def test_redaction_masks_nested_local_identifiers(self) -> None:
+        source = {
+            "hostname": "workstation-01",
+            "interfaces": [{
+                "address": "192.168.1.25",
+                "mac_address": "aa:bb:cc:dd:ee:ff",
+                "is_up": True,
+            }],
+            "gateway": "192.168.1.1",
+            "count": 1,
+        }
+        redacted = _redact_data(source)
+        self.assertEqual(redacted["hostname"], "[REDACTED]")
+        self.assertEqual(redacted["interfaces"][0]["address"], "[REDACTED]")
+        self.assertEqual(redacted["interfaces"][0]["mac_address"], "[REDACTED]")
+        self.assertTrue(redacted["interfaces"][0]["is_up"])
+        self.assertEqual(redacted["count"], 1)
+
+    def test_json_export_can_redact_local_identifiers(self) -> None:
+        results = [DiagnosticResult(
+            module="system_info",
+            status=Status.OK,
+            summary="System details collected.",
+            details={"hostname": "private-host", "python_executable": "/home/user/python"},
+        )]
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "private.json"
+            export_report(results, destination, redact=True)
+            payload = json.loads(destination.read_text(encoding="utf-8"))
+        self.assertEqual(payload[0]["details"]["hostname"], "[REDACTED]")
+        self.assertNotIn("/home/user/python", destination.read_text(encoding="utf-8"))
 
     def test_unknown_export_extension_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
