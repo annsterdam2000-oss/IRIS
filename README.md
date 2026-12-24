@@ -28,7 +28,7 @@ IRIS is a cross-platform, read-only network information and diagnostics utility 
 
 | Module | Purpose |
 | --- | --- |
-| System information | Operating system, version, architecture, and device name |
+| System information | Operating system, version, architecture, processor, logical CPU count, physical memory, and system-volume capacity |
 | Network interfaces | Interface names, indices, IPv4/IPv6 addresses, MAC addresses, and adapter state where supported |
 | IP configuration | Hostname-resolved local IPv4/IPv6 addresses |
 | Gateway | Default gateway information and basic checks |
@@ -36,7 +36,7 @@ IRIS is a cross-platform, read-only network information and diagnostics utility 
 | Connectivity | DNS resolution and one TCP connection to a configured target |
 | Reports | Export diagnostic results to TXT or JSON |
 
-Implemented checks: system information, network interface enumeration with per-interface addresses and state where platform tools are available, hostname-based IP information, default IPv4 gateway discovery, DNS configuration inspection, and a basic DNS/TCP connectivity check. The connectivity check contacts one configured target (`example.com:443` by default); it does not scan ports.
+Implemented checks: system and hardware information (including CPU count, physical memory, and system-volume capacity where supported), network interface enumeration with per-interface addresses and state where platform tools are available, hostname-based IP information, default IPv4 gateway discovery, DNS configuration inspection, and a basic DNS/TCP connectivity check. The connectivity check contacts one configured target (`example.com:443` by default); it does not scan ports.
 
 ## Interface
 
