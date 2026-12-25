@@ -40,7 +40,7 @@ This roadmap describes intended development stages. Items are not complete until
 
 - [x] TXT report export
 - [x] JSON report export
-- [ ] Clear handling of unavailable or restricted fields
+- [x] Clear handling of unavailable or restricted fields (module status, limitations, and per-field availability reasons)
 - [x] Review reports for accidental disclosure of sensitive local information (recursive redaction and free-text identifier coverage)
 
 ## 5. Quality and release
