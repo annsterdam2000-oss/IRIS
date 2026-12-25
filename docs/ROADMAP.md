@@ -34,7 +34,7 @@ This roadmap describes intended development stages. Items are not complete until
 - [x] Persistent navigation panel and workspace
 - [x] Keyboard navigation and help screen
 - [x] Workspace line wrapping and bounded scrolling
-- [ ] Simplified fallback mode
+- [x] Simplified fallback mode (single-column layout for small terminals)
 
 ## 4. Reports
 
