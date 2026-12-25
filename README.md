@@ -75,7 +75,7 @@ English can be selected explicitly with `--lang en`.
 
 ## Project status
 
-IRIS is in active early development. The shared result model, resilient module runner, initial diagnostic modules, CLI dashboard, interactive TUI foundation, and TXT/JSON export are implemented. Per-interface discovery uses Linux `ip -j address`, macOS `ifconfig`, or Windows PowerShell networking cmdlets when available; if a platform tool is unavailable or fails, IRIS retains interface names and reports the limitation. IP configuration remains a separate hostname-based view. Unit tests run automatically through GitHub Actions on Windows, Linux, and macOS with Python 3.11 and 3.12. The latest run has completed the test step successfully on all six platform/version combinations. Manual interactive-terminal checks are still recommended.
+IRIS is in active early development. The shared result model, resilient module runner, initial diagnostic modules, CLI dashboard, interactive TUI foundation, and TXT/JSON export are implemented. Per-interface discovery uses Linux `ip -j address`, macOS `ifconfig`, or Windows PowerShell networking cmdlets when available; if a platform tool is unavailable or fails, IRIS retains interface names and reports the limitation. IP configuration remains a separate hostname-based view. Unit tests run automatically through GitHub Actions on Windows, Linux, and macOS with Python 3.11 and 3.12. The automated test matrix covers Windows, Linux, and macOS with Python 3.11 and 3.12. Manual interactive-terminal checks are still recommended.
 
 ## License
 
