@@ -7,7 +7,7 @@ from iris.core.result import DiagnosticResult, Status
 from iris.interface.app import _export_destination, _export_content, _page_content, _workspace_view
 from iris.interface.input import parse_key_sequence
 from iris.interface.menu import NavigationMenu
-from iris.interface.renderer import render_layout, wrap_content
+from iris.interface.renderer import render_compact_layout, render_layout, wrap_content
 
 
 class KeyParsingTests(unittest.TestCase):
@@ -120,6 +120,35 @@ class RendererTests(unittest.TestCase):
             color=False, footer="F1 Справка  Q Выход",
         )
         self.assertIn("F1 Справка", output)
+
+    def test_compact_layout_stays_within_small_terminal_bounds(self) -> None:
+        output = render_compact_layout(
+            "Диагностика", ["Обзор", "Система", "Сеть", "Экспорт"], 2,
+            ["A long diagnostic value that must wrap across the narrow terminal."],
+            width=20, height=6, color=False,
+        )
+        lines = output.splitlines()
+        self.assertLessEqual(len(lines), 6)
+        self.assertTrue(all(len(line) <= 20 for line in lines))
+        self.assertIn("> Сеть", output)
+
+    def test_compact_workspace_wraps_content_and_limits_height(self) -> None:
+        output = render_compact_layout(
+            "System", ["Overview", "System"], 1,
+            ["diagnostic-value-" * 5, "Second line"],
+            width=16, height=5, focused="workspace", color=False,
+        )
+        lines = output.splitlines()
+        self.assertLessEqual(len(lines), 5)
+        self.assertTrue(all(len(line) <= 16 for line in lines))
+        self.assertIn("diagnostic", output)
+
+    def test_compact_layout_handles_extremely_small_dimensions(self) -> None:
+        output = render_compact_layout(
+            "IRIS", ["Overview"], 0, [], width=1, height=2, color=False,
+        )
+        self.assertLessEqual(len(output.splitlines()), 2)
+        self.assertTrue(all(len(line) <= 1 for line in output.splitlines()))
 
 
 if __name__ == "__main__":
