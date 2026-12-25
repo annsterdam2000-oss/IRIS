@@ -54,7 +54,7 @@ The TUI uses a persistent navigation panel and a separate workspace. Launch it w
 
 In the **Export** section, press Enter to open the filename prompt. Use ↑ / ↓ to choose JSON or TXT, then enter a destination path. The matching extension is added automatically when omitted; an existing file requires overwrite confirmation. The TUI asks whether local identifiers should be redacted before saving. For CLI exports, add `--redact`, for example `python -m iris --export report.json --redact`. Redaction masks hostnames, local addresses, MAC addresses, gateway/DNS values, and the Python executable path while preserving the report structure.
 
-The TUI uses only the Python standard library. It requires an interactive terminal; if one is unavailable, IRIS prints a clear error and exits.
+The TUI uses only the Python standard library. On terminals narrower than 40 columns or shorter than 10 rows, it switches to a compact single-column layout to avoid drawing beyond the available screen. It requires an interactive terminal; if one is unavailable, IRIS prints a clear error and exits.
 
 ## Localization
 
