@@ -76,6 +76,24 @@ class DashboardTests(unittest.TestCase):
         self.assertTrue(redacted["interfaces"][0]["is_up"])
         self.assertEqual(redacted["count"], 1)
 
+    def test_redaction_masks_identifiers_inside_free_text(self) -> None:
+        source = {
+            "hostname": "private-host",
+            "interfaces": [{
+                "name": "enp3s0",
+                "mac_address": "aa:bb:cc:dd:ee:ff",
+                "address": "192.168.1.25",
+            }],
+            "summary": "private-host on enp3s0 uses 192.168.1.25 and aa:bb:cc:dd:ee:ff",
+        }
+        redacted = _redact_data(source)
+        self.assertEqual(redacted["interfaces"][0]["name"], "[REDACTED]")
+        self.assertNotIn("private-host", redacted["summary"])
+        self.assertNotIn("enp3s0", redacted["summary"])
+        self.assertNotIn("192.168.1.25", redacted["summary"])
+        self.assertNotIn("aa:bb:cc:dd:ee:ff", redacted["summary"])
+        self.assertIn("[REDACTED-MAC]", redacted["summary"])
+
     def test_json_export_can_redact_local_identifiers(self) -> None:
         results = [DiagnosticResult(
             module="system_info",
