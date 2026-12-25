@@ -237,13 +237,13 @@ def _redact_data(
             value,
         )
         value = re.sub(
-            r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{0,}(?![\w:])",
-            "[REDACTED-IP]",
+            r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![0-9a-fA-F])",
+            "[REDACTED-MAC]",
             value,
         )
         value = re.sub(
-            r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![0-9a-fA-F])",
-            "[REDACTED-MAC]",
+            r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{0,}(?![\w:])",
+            "[REDACTED-IP]",
             value,
         )
     return value
