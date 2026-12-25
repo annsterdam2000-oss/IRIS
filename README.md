@@ -36,7 +36,7 @@ IRIS is a cross-platform, read-only network information and diagnostics utility 
 | Connectivity | DNS resolution and one TCP connection to a configured target |
 | Reports | Export diagnostic results to TXT or JSON |
 
-Implemented checks: system and hardware information (including CPU count, physical memory, and system-volume capacity where supported), network interface enumeration with per-interface addresses and state where platform tools are available, hostname-based IP information, default IPv4 gateway discovery, DNS configuration inspection, and a basic DNS/TCP connectivity check. The connectivity check contacts one configured target (`example.com:443` by default); it does not scan ports.
+Implemented checks: system and hardware information (including CPU count, physical memory, and system-volume capacity where supported). System reports include per-field availability flags and an explanation when optional hardware values cannot be queried. Network interface enumeration with per-interface addresses and state where platform tools are available, hostname-based IP information, default IPv4 gateway discovery, DNS configuration inspection, and a basic DNS/TCP connectivity check. The connectivity check contacts one configured target (`example.com:443` by default); it does not scan ports.
 
 ## Interface
 
