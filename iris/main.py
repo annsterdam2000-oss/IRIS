@@ -176,16 +176,28 @@ _SENSITIVE_KEYS = {
 }
 
 
+def _is_ip_or_mac(value: str) -> bool:
+    """Identify network addresses handled by their dedicated text masks."""
+    return bool(
+        re.fullmatch(r"(?:\\d{1,3}\\.){3}\\d{1,3}", value)
+        or re.fullmatch(r"(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{0,}", value)
+        or re.fullmatch(r"(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}", value)
+    )
+
+
 def _collect_sensitive_values(value: object, key: str | None = None) -> set[str]:
-    """Collect identifier values so they can also be masked inside free text."""
+    """Collect non-address identifiers so they can also be masked in free text."""
     values: set[str] = set()
     if key in _SENSITIVE_KEYS or key == "name":
-        if isinstance(value, str) and value and value != "[REDACTED]":
+        if isinstance(value, str) and value and value != "[REDACTED]" and not _is_ip_or_mac(value):
             values.add(value)
         elif isinstance(value, list):
             values.update(
                 item for item in value
-                if isinstance(item, str) and item and item != "[REDACTED]"
+                if isinstance(item, str)
+                and item
+                and item != "[REDACTED]"
+                and not _is_ip_or_mac(item)
             )
     if isinstance(value, dict):
         for name, item in value.items():
