@@ -176,19 +176,64 @@ _SENSITIVE_KEYS = {
 }
 
 
-def _redact_data(value: object, key: str | None = None) -> object:
+def _collect_sensitive_values(value: object, key: str | None = None) -> set[str]:
+    """Collect identifier values so they can also be masked inside free text."""
+    values: set[str] = set()
+    if key in _SENSITIVE_KEYS or key == "name":
+        if isinstance(value, str) and value and value != "[REDACTED]":
+            values.add(value)
+        elif isinstance(value, list):
+            values.update(
+                item for item in value
+                if isinstance(item, str) and item and item != "[REDACTED]"
+            )
+    if isinstance(value, dict):
+        for name, item in value.items():
+            values.update(_collect_sensitive_values(item, name))
+    elif isinstance(value, list):
+        for item in value:
+            values.update(_collect_sensitive_values(item))
+    return values
+
+
+def _redact_data(
+    value: object,
+    key: str | None = None,
+    sensitive_values: set[str] | None = None,
+) -> object:
     """Recursively redact local identifiers while preserving report structure."""
-    if key in _SENSITIVE_KEYS:
+    if sensitive_values is None:
+        sensitive_values = _collect_sensitive_values(value)
+    if key in _SENSITIVE_KEYS or key == "name":
         if isinstance(value, list):
             return ["[REDACTED]" for _ in value]
         return "[REDACTED]"
     if isinstance(value, dict):
-        return {name: _redact_data(item, name) for name, item in value.items()}
+        return {
+            name: _redact_data(item, name, sensitive_values)
+            for name, item in value.items()
+        }
     if isinstance(value, list):
-        return [_redact_data(item) for item in value]
+        return [_redact_data(item, None, sensitive_values) for item in value]
     if isinstance(value, str):
-        value = re.sub(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])", "[REDACTED-IP]", value)
-        value = re.sub(r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{0,}(?![\w:])", "[REDACTED-IP]", value)
+        for identifier in sorted(sensitive_values, key=len, reverse=True):
+            pattern = rf"(?<![\w.-]){re.escape(identifier)}(?![\w.-])"
+            value = re.sub(pattern, "[REDACTED]", value, flags=re.IGNORECASE)
+        value = re.sub(
+            r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])",
+            "[REDACTED-IP]",
+            value,
+        )
+        value = re.sub(
+            r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F:]{0,}(?![\w:])",
+            "[REDACTED-IP]",
+            value,
+        )
+        value = re.sub(
+            r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![0-9a-fA-F])",
+            "[REDACTED-MAC]",
+            value,
+        )
     return value
 
 
