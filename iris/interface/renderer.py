@@ -77,3 +77,56 @@ def render_layout(
     footer_text = footer or "↑/↓ Navigate  Enter Select  Tab Focus  F1 Help  F5 Refresh  Q Quit"
     lines.append(paint(footer_text[:width], MUTED, enabled=color))
     return "\n".join(lines)
+
+
+
+def render_compact_layout(
+    title: str,
+    menu_items: Sequence[str],
+    selected_index: int,
+    content: Sequence[str],
+    width: int = 32,
+    height: int = 8,
+    *,
+    focused: str = "menu",
+    color: bool = True,
+    footer: str | None = None,
+) -> str:
+    """Render a single-column interface without exceeding terminal bounds."""
+    width = max(1, width)
+    height = max(1, height)
+    items = list(menu_items)
+    if items:
+        selected_index = min(max(0, selected_index), len(items) - 1)
+        selected_label = items[selected_index]
+    else:
+        selected_index = 0
+        selected_label = ""
+
+    header = paint(_fit(f" IRIS | {title}", width).rstrip(), BOLD, CYAN, enabled=color)
+    selection = _fit(
+        f"[{selected_index + 1}/{len(items)}] {selected_label}" if items else title,
+        width,
+    ).rstrip()
+    lines = [header, paint(selection, BOLD, enabled=color)]
+
+    body_limit = max(0, height - 3)
+    if focused == "menu":
+        body = [
+            ("> " if index == selected_index else "  ") + label
+            for index, label in enumerate(items)
+        ]
+        body = [_fit(line, width).rstrip() for line in body[:body_limit]]
+        if selected_index >= body_limit and body_limit:
+            start = min(selected_index, max(0, len(items) - body_limit))
+            body = [
+                _fit(("> " if index == selected_index else "  ") + items[index], width).rstrip()
+                for index in range(start, min(len(items), start + body_limit))
+            ]
+    else:
+        body = wrap_content(content, width)[:body_limit]
+
+    lines.extend(body)
+    footer_text = footer or "↑/↓ Menu  Tab View  Enter Open  Q Quit"
+    lines.append(paint(_fit(footer_text, width).rstrip(), MUTED, enabled=color))
+    return "\n".join(lines[:height])
