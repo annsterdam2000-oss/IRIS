@@ -41,7 +41,7 @@ This roadmap describes intended development stages. Items are not complete until
 - [x] TXT report export
 - [x] JSON report export
 - [ ] Clear handling of unavailable or restricted fields
-- [ ] Review reports for accidental disclosure of sensitive local information
+- [x] Review reports for accidental disclosure of sensitive local information (recursive redaction and free-text identifier coverage)
 
 ## 5. Quality and release
 
