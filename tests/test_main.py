@@ -86,9 +86,11 @@ class DashboardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory) / "private.json"
             export_report(results, destination, redact=True)
-            payload = json.loads(destination.read_text(encoding="utf-8"))
+            content = destination.read_text(encoding="utf-8")
+            payload = json.loads(content)
+
         self.assertEqual(payload[0]["details"]["hostname"], "[REDACTED]")
-        self.assertNotIn("/home/user/python", destination.read_text(encoding="utf-8"))
+        self.assertNotIn("/home/user/python", content)
 
     def test_redacted_text_export_stays_plain_text(self) -> None:
         results = [DiagnosticResult(
