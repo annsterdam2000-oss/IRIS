@@ -11,7 +11,7 @@ from iris.core.result import DiagnosticResult, Status
 from iris.interface.colors import supports_ansi
 from iris.interface.input import read_key
 from iris.interface.menu import DEFAULT_MENU, NavigationMenu
-from iris.interface.renderer import render_layout, wrap_content
+from iris.interface.renderer import MIN_HEIGHT, MIN_WIDTH, render_compact_layout, render_layout, wrap_content
 from iris.main import collect_diagnostics, export_report
 
 
@@ -178,12 +178,15 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
         else:
             content = _page_content(menu.selected.key, results, language)
             title = menu.selected.label if language == "en" else MENU_LABELS["ru"][menu.selected_index]
-        layout_width = max(40, width)
-        layout_height = max(10, height)
-        sidebar_width = min(22, max(14, layout_width // 3))
-        workspace_width = max(1, layout_width - sidebar_width - 7)
+        compact = width < MIN_WIDTH or height < MIN_HEIGHT
+        if compact:
+            workspace_width = max(1, width)
+            viewport_height = max(1, height - 3)
+        else:
+            sidebar_width = min(22, max(14, width // 3))
+            workspace_width = max(1, width - sidebar_width - 7)
+            viewport_height = height - 4
         wrapped_content = wrap_content(content, workspace_width)
-        viewport_height = layout_height - 4
         if focus == "workspace":
             visible_content, scroll = _workspace_view(wrapped_content, scroll, viewport_height)
         else:
@@ -194,7 +197,8 @@ def run_tui(language: str = "en", include_connectivity: bool = True) -> int:
             if language == "ru"
             else "↑/↓ Navigate  Enter Select  Tab Focus  F1 Help  F5 Refresh  Q Quit"
         )
-        frame = render_layout(
+        renderer = render_compact_layout if compact else render_layout
+        frame = renderer(
             title,
             MENU_LABELS[language],
             menu.selected_index,
