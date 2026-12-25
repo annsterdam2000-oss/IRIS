@@ -88,10 +88,35 @@ def collect_system_info() -> DiagnosticResult:
         "python_executable": sys.executable,
     }
 
-    available = memory["total_bytes"] is not None or disk["total_bytes"] is not None
+    memory_available = memory["total_bytes"] is not None
+    disk_available = disk["total_bytes"] is not None
+    cpu_count_available = details["logical_cpu_count"] is not None
+    available = memory_available or disk_available
+    details["availability"] = {
+        "memory": {
+            "available": memory_available,
+            "reason": None if memory_available else (
+                "Physical memory capacity could not be queried on this platform."
+            ),
+        },
+        "system_disk": {
+            "available": disk_available,
+            "reason": None if disk_available else (
+                "System-volume capacity could not be queried or accessed."
+            ),
+        },
+        "logical_cpu_count": {
+            "available": cpu_count_available,
+            "reason": None if cpu_count_available else (
+                "The operating system did not report a logical CPU count."
+            ),
+        },
+    }
     status = Status.OK if available else Status.WARNING
     summary = (
-        "System and hardware information collected."
+        "System information collected; some hardware fields are unavailable."
+        if available and not (memory_available and disk_available and cpu_count_available)
+        else "System and hardware information collected."
         if available
         else "Basic system information collected; hardware capacity details are unavailable."
     )
